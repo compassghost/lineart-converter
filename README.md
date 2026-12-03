@@ -23,7 +23,7 @@ npm test
 npm run build
 ```
 
-The build writes the whole site to the single file `docs/index.html`, which is committed and served by GitHub Pages (branch `main`, folder `/docs`). `npm run test:site` checks it in a hidden Electron window; set `IMPULSE_TRACE_FIXTURE` to try a picture of your own.
+The source page is `src/index.html`. The build writes the whole site to the single file `docs/index.html` and copies it to `index.html`; both are committed, so GitHub Pages works from branch `main` with either folder (`/` or `/docs`). `npm run test:site` checks it in a hidden Electron window; set `IMPULSE_TRACE_FIXTURE` to try a picture of your own.
 
 ## License
 

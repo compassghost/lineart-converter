@@ -1,5 +1,5 @@
 import {fileURLToPath} from 'node:url';
-import {readFileSync} from 'node:fs';
+import {copyFileSync,readFileSync} from 'node:fs';
 import {defineConfig,type Plugin} from 'vite';
 
 const here=fileURLToPath(new URL('.',import.meta.url));
@@ -23,4 +23,6 @@ function singleFile():Plugin{
   page.source=html.replace('<meta charset="utf-8">',()=>`<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${policy}">\n<!--\n${notice}\n-->`);
  }};
 }
-export default defineConfig({root:here,base:'./',plugins:[singleFile()],build:{outDir:'docs',emptyOutDir:true,modulePreload:false,assetsInlineLimit:1e8,cssCodeSplit:false}});
+/** GitHub Pages may serve the repository root or /docs, so the built page goes to both. */
+function rootCopy():Plugin{return {name:'root-copy',apply:'build',closeBundle(){copyFileSync(here+'docs/index.html',here+'index.html');}};}
+export default defineConfig({root:here+'src',publicDir:here+'public',base:'./',plugins:[singleFile(),rootCopy()],build:{outDir:here+'docs',emptyOutDir:true,modulePreload:false,assetsInlineLimit:1e8,cssCodeSplit:false}});

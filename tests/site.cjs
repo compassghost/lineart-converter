@@ -1,7 +1,7 @@
 // Drives the built single-file site in a hidden window. Set IMPULSE_TRACE_FIXTURE to try a real picture.
 const {_electron:electron}=require('@playwright/test');const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
- const root=path.resolve(__dirname,'..'),page_=path.join(root,'docs','index.html'),fixture=process.env.IMPULSE_TRACE_FIXTURE,name=process.env.IMPULSE_TEST_NAME||'sample',out=path.join(root,'test-results','lineart-site');await fs.mkdir(out,{recursive:true});
+ const root=path.resolve(__dirname,'..'),page_=path.join(root,'index.html'),fixture=process.env.IMPULSE_TRACE_FIXTURE,name=process.env.IMPULSE_TEST_NAME||'sample',out=path.join(root,'test-results','lineart-site');await fs.mkdir(out,{recursive:true});
  const env={...process.env,CUDA_VISIBLE_DEVICES:''};delete env.ELECTRON_RUN_AS_NODE;
  const app=await electron.launch({args:[path.join(__dirname,'test-main.cjs')],env});const page=await app.firstWindow();const errors=[],requests=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(!/^(file|data|blob):/.test(r.url()))requests.push(r.url());});
@@ -10,6 +10,7 @@ const {_electron:electron}=require('@playwright/test');const assert=require('nod
  // The prompt must be gone, nothing extra written, and the picture fitted in the middle of its space.
  const tidy=async()=>{assert.equal(await page.locator('#empty').isVisible(),false,'prompt must go once there is a picture');assert.equal(await page.locator('#status').textContent(),'');const g=await page.evaluate(()=>{const s=document.querySelector('#stage').getBoundingClientRect(),c=document.querySelector('#filtered').getBoundingClientRect();return {dx:c.x+c.width/2-s.x-s.width/2,dy:c.y+c.height/2-s.y-s.height/2,inside:c.x>=s.x&&c.y>=s.y&&c.right<=s.right+1&&c.bottom<=s.bottom+1,fills:Math.max(c.width/s.width,c.height/s.height),fit:getComputedStyle(document.querySelector('#filtered')).objectFit};});assert.ok(Math.abs(g.dx)<=1&&Math.abs(g.dy)<=1&&g.inside&&g.fills>.85&&g.fit==='contain',JSON.stringify(g));};
  try{
+  assert.equal(await fs.readFile(page_,'utf8'),await fs.readFile(path.join(root,'docs','index.html'),'utf8'),'root and docs pages must match');
   // Save downloads straight into the results folder and remember how each one ended.
   await app.evaluate(({session},dir)=>{globalThis.downloads=[];session.defaultSession.on('will-download',(_,item)=>{item.setSavePath(dir+(process.platform==='win32'?'\\':'/')+item.getFilename());item.once('done',(_,state)=>globalThis.downloads.push(item.getFilename()+' '+state));});},out);
   await page.goto(pathToFileURL(page_).href);assert.equal(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().some(w=>w.isVisible())),false);
