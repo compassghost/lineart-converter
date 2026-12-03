@@ -8,7 +8,7 @@ The method for getting line art comes from the r/Gunpla thread [Creating your ow
 
 ## Use
 
-- Paste (Ctrl+V or **Paste picture**), choose or drop a picture.
+- Paste (Ctrl+V or **Paste picture**), choose or drop a picture. The original appears on the left and the line art on the right (stacked on narrow screens).
 - **Line thickness** is the Minimum filter radius (1 to 6, default 2).
 - **Grain removal** (0 to 3, default 0) helps with grainy scans and prints. Level 2 suits visibly grainy pictures; higher levels also fade faint lines. This step, like the slight offset that turns flat black white, is an addition to the method.
 - **Download PNG** saves the result at the picture's own size (up to 64 megapixels).

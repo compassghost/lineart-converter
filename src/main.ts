@@ -6,7 +6,7 @@ import {grainLevels,maxLineRadius} from './lineart-map';
 const get=<T extends Element=HTMLInputElement>(s:string)=>document.querySelector<T>(s)!;
 const stage=get<HTMLElement>('#stage'),sheet=get<HTMLElement>('#sheet'),status=get<HTMLElement>('#status');
 const source=get<HTMLCanvasElement>('#source'),filtered=get<HTMLCanvasElement>('#filtered');
-const file=get('#file'),thickness=get('#thickness'),grain=get('#grain'),view=get<HTMLSelectElement>('#view');
+const file=get('#file'),thickness=get('#thickness'),grain=get('#grain');
 const pngButton=get<HTMLButtonElement>('#png'),empty=get<HTMLElement>('#empty');
 
 get<HTMLElement>('#unbuilt').remove();
@@ -87,4 +87,3 @@ addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('over');co
 
 thickness.oninput=()=>{if(picture)show();};
 grain.oninput=()=>{if(!picture)return;if(!pending.includes(Number(grain.value)))run();else show();};
-const showView=()=>{stage.dataset.view=view.value;};view.onchange=showView;showView();

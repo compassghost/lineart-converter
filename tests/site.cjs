@@ -7,8 +7,8 @@ const {_electron:electron}=require('@playwright/test');const assert=require('nod
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(!/^(file|data|blob):/.test(r.url()))requests.push(r.url());});
  const settled=async()=>{await page.waitForFunction(()=>document.querySelector('#status').getAttribute('aria-busy')==='false',null,{timeout:60000,polling:100});assert.equal(await page.locator('#png').isDisabled(),false,await page.locator('#status').textContent());};
  const sized=(width,height)=>page.waitForFunction(([w,h])=>{const c=document.querySelector('#filtered');return c.width===w&&c.height===h&&!document.querySelector('#sheet').hidden;},[width,height]);
- // The prompt must be gone, nothing extra written, and the picture fitted in the middle of its space.
- const tidy=async()=>{assert.equal(await page.locator('#empty').isVisible(),false,'prompt must go once there is a picture');assert.equal(await page.locator('#status').textContent(),'');const g=await page.evaluate(()=>{const s=document.querySelector('#stage').getBoundingClientRect(),c=document.querySelector('#filtered').getBoundingClientRect();return {dx:c.x+c.width/2-s.x-s.width/2,dy:c.y+c.height/2-s.y-s.height/2,inside:c.x>=s.x&&c.y>=s.y&&c.right<=s.right+1&&c.bottom<=s.bottom+1,fills:Math.max(c.width/s.width,c.height/s.height),fit:getComputedStyle(document.querySelector('#filtered')).objectFit};});assert.ok(Math.abs(g.dx)<=1&&Math.abs(g.dy)<=1&&g.inside&&g.fills>.85&&g.fit==='contain',JSON.stringify(g));};
+ // The prompt must be gone, nothing extra written, and the two pictures share the space: side by side, or stacked when narrow.
+ const tidy=async()=>{assert.equal(await page.locator('#empty').isVisible(),false,'prompt must go once there is a picture');assert.equal(await page.locator('#status').textContent(),'');const g=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect(),s=box('#stage'),a=box('#source'),b=box('#filtered'),stacked=innerWidth<=700;return {stacked,order:stacked?a.bottom<=b.y:a.right<=b.x,dx:(a.x+b.right)/2-s.x-s.width/2,dy:(a.y+b.bottom)/2-s.y-s.height/2,inside:a.x>=s.x&&a.y>=s.y&&b.right<=s.right+1&&b.bottom<=s.bottom+1,even:Math.abs(a.width-b.width)<=1&&Math.abs(a.height-b.height)<=1,shown:a.width>100&&a.height>100};});assert.ok(g.order&&g.inside&&g.even&&g.shown&&Math.abs(g.dx)<=1&&Math.abs(g.dy)<=1,JSON.stringify(g));};
  try{
   assert.equal(await fs.readFile(page_,'utf8'),await fs.readFile(path.join(root,'docs','index.html'),'utf8'),'root and docs pages must match');
   // Save downloads straight into the results folder and remember how each one ended.
@@ -29,7 +29,7 @@ const {_electron:electron}=require('@playwright/test');const assert=require('nod
   const grains=[];for(const level of ['1','2','3']){await page.locator('#grain').fill(level);assert.equal(await page.locator('#status').getAttribute('aria-busy'),'false');await page.screenshot({path:path.join(out,name+'-grain-'+level+'.png')});grains.push(await measure());}
   assert.ok(grains[0].sum>two.sum&&grains[1].sum>grains[0].sum&&grains[2].sum>=grains[1].sum&&grains[2].dark>20,JSON.stringify(grains));
   await page.locator('#grain').fill('0');assert.equal((await measure()).sum,two.sum);
-  await page.locator('#view').selectOption('source');assert.equal(await page.locator('#filtered').isVisible(),false);await page.locator('#view').selectOption('filtered');
+  assert.equal(await page.locator('#source').isVisible(),true);assert.equal(await page.locator('#filtered').isVisible(),true);
   const base=path.basename(picture).replace(/\.[^.]*$/,''),pngFile=path.join(out,base+'-lines-thickness-2.png');
   const wait=async file=>{for(let i=0;i<150;i++){try{if((await fs.stat(file)).size>100)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw Error('No download: '+file+' | events: '+JSON.stringify(await app.evaluate(()=>globalThis.downloads)));};
   await fs.rm(pngFile,{force:true});await page.locator('#png').click();await wait(pngFile);
@@ -50,7 +50,7 @@ const {_electron:electron}=require('@playwright/test');const assert=require('nod
   // A new picture clears the message.
   await paste();await sized(200,120);await settled();
   await page.setViewportSize({width:900,height:600});await tidy();
-  await page.setViewportSize({width:390,height:780});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'narrow layout scrolls sideways');await page.screenshot({path:path.join(out,name+'-narrow.png')});
+  await page.setViewportSize({width:390,height:780});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'narrow layout scrolls sideways');await tidy();await page.screenshot({path:path.join(out,name+'-narrow.png')});
   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);console.log('PASS:',name);
  }finally{await app.evaluate(({app})=>app.exit(0)).catch(()=>{});}
 })().catch(e=>{console.error(e);process.exitCode=1;});
