@@ -5,6 +5,7 @@ html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
 h1{margin:0;font-size:18px}
+#tagline{margin:2px 0 0;font-size:13px}
 #credit{color:var(--dim);font-size:13px}
 main{flex:1;display:flex;min-height:0}
 aside{width:240px;flex:none;overflow-y:auto;padding:16px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px}

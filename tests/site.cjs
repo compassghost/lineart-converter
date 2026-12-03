@@ -57,6 +57,7 @@ const {_electron:electron}=require('@playwright/test');const assert=require('nod
   await page.setViewportSize({width:390,height:780});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'narrow layout scrolls sideways');await tidy();await page.screenshot({path:path.join(out,name+'-narrow.png')});
   assert.equal((await page.locator('#local').textContent()).trim(),'All image processing is done locally on your device.');
   assert.ok(await page.evaluate(()=>document.querySelector('#local').getBoundingClientRect().bottom<=document.querySelector('#choose').getBoundingClientRect().top),'banner must sit above Choose picture');
+  assert.equal((await page.locator('#tagline').textContent()).trim(),'Convert images into black and white line art that you can color in yourself. NOT GENERATIVE AI.');
   // The note sits at the bottom left and leads to the explanation page.
   await page.setViewportSize({width:1280,height:860});
   assert.match(await page.locator('#about').textContent(),/entirely mathematical.*not generative AI/s);assert.equal(await page.locator('#about a').getAttribute('href'),'how-it-works.html');
