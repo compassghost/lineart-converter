@@ -1,0 +1,28 @@
+:root{color-scheme:light dark;--bg:#f4f4f6;--panel:#fff;--text:#1c1d22;--dim:#5d606c;--line:#d5d7de;--accent:#5a48e0}
+@media (prefers-color-scheme:dark){:root{--bg:#15171d;--panel:#1e212a;--text:#e8e9ef;--dim:#a0a4b3;--line:#343846;--accent:#8c7bff}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font-size:18px}
+#credit{color:var(--dim);font-size:13px}
+main{flex:1;display:flex;min-height:0}
+aside{width:240px;flex:none;overflow-y:auto;padding:16px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:5px}
+input,select,button{font:inherit;color:inherit;max-width:100%}
+select,button{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+#png:enabled{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
+#status{margin:0;color:var(--dim);overflow-wrap:anywhere}
+#status:empty{position:absolute;width:1px;height:1px;overflow:hidden}
+#stage{flex:1;position:relative;min-width:0;min-height:0;margin:16px;border:1px dashed var(--line);border-radius:10px}
+#stage.over{border-color:var(--accent)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--dim)}
+/* The picture always fits the space and stays centred, whatever the window size. */
+#sheet{position:absolute;inset:12px}
+#sheet canvas{position:absolute;width:100%;height:100%;object-fit:contain}
+#stage[data-view=filtered] #source,#stage[data-view=source] #filtered{display:none}
+[hidden]{display:none!important}
+@media (max-width:700px){main{flex-direction:column;overflow-y:auto}aside{width:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}#stage{min-height:70vh;flex:none}}

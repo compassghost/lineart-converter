@@ -1,0 +1,21 @@
+{
+  "name": "lineart-converter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turns a picture into line art in the browser",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:site": "npm run build && node tests/site.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "electron": "^44.7.0",
+    "typescript": "^5.7.3",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.4"
+  }
+}
