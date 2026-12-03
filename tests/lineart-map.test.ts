@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {lineartMap,lineartSeries,type Raster} from '../src/lineart-map';
+import {blackPoint,lineartMap,lineartSeries,type Raster} from '../src/lineart-map';
 
 const W=80,H=60;
 const picture=(tone:(x:number,y:number)=>number,alpha=255):Raster=>{const data=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=tone(x,y);data.set([v,v,v,alpha],(y*W+x)*4);}return {width:W,height:H,data};};
@@ -13,14 +13,19 @@ describe('line map',()=>{
   const map=lineartMap(picture((_,y)=>y===30?60:150));
   expect(map.evidence[30*W+40]).toBeLessThan(110);expect(map.evidence[20*W+40]).toBe(255);
  });
+ it('ignores invisible steps inside solid black and still outlines it',()=>{
+  const map=lineartMap(picture((x,y)=>x>=20&&x<60&&y>=15&&y<45?((x*7+y*13)%5):200));
+  for(let y=18;y<42;y++)for(let x=23;x<57;x++)expect(map.evidence[y*W+x]).toBe(255);
+  expect(map.evidence[30*W+20]).toBeLessThan(40);
+ });
  it('rejects an unusable radius',()=>{for(const radius of [0,1.5,7,NaN])expect(()=>lineartMap(picture(()=>255),radius)).toThrow(/radius/);});
 });
 describe('all radii from one sweep',()=>{
  it('matches a direct search of each whole disk',()=>{
   const r=picture((x,y)=>(x*37+y*91+x*y*13)%256),seen:number[]=[];
   lineartSeries(r,1,6,(radius,map)=>{seen.push(radius);
-   for(const [x,y] of [[0,0],[1,58],[40,30],[79,59]]){let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){const xx=x+dx,yy=y+dy;if(dx*dx+dy*dy<=radius*radius+radius*.5&&xx>=0&&yy>=0&&xx<W&&yy<H)best=Math.max(best,r.data[(yy*W+xx)*4]);}
-    expect(map.evidence[y*W+x]).toBe(Math.round(255*(r.data[(y*W+x)*4]+1)/(best+1)));}
+   for(const [x,y] of [[0,0],[1,58],[40,30],[79,59]]){let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){const xx=x+dx,yy=y+dy;if(dx*dx+dy*dy<=radius*radius+radius*.5&&xx>=0&&yy>=0&&xx<W&&yy<H)best=Math.max(best,blackPoint,r.data[(yy*W+xx)*4]);}
+    expect(map.evidence[y*W+x]).toBe(Math.round(255*(Math.max(blackPoint,r.data[(y*W+x)*4])+1)/(best+1)));}
   });
   expect(seen).toEqual([1,2,3,4,5,6]);
  });

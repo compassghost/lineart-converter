@@ -4,6 +4,8 @@ export type Raster={width:number;height:number;data:Uint8ClampedArray};
 export type LineMap={width:number;height:number;evidence:Uint8Array};
 
 export const defaultLineRadius=2,maxLineRadius=6;
+/** Lightness below this counts as one black: the division would otherwise turn invisible steps there into marks. */
+export const blackPoint=12;
 
 /**
  * Grain removal levels; 0 is the plain recipe. `range` is how big a lightness step still counts as
@@ -36,7 +38,7 @@ export function lineartSeries(r:Raster,first:number,last:number,each:(radius:num
  const level=grainLevels[grain];if(!level)throw Error('Grain removal level must be a whole number from 0 to 3');
  for(const radius of [first,last])if(!Number.isInteger(radius)||radius<1||radius>maxLineRadius)throw Error('Line filter radius must be a whole number from 1 to 6');
  const {width,height}=r,n=width*height;let light=new Float32Array(n);
- for(let i=0;i<n;i++){const j=i*4,a=r.data[j+3]/255,max=Math.max(r.data[j],r.data[j+1],r.data[j+2]),min=Math.min(r.data[j],r.data[j+1],r.data[j+2]);light[i]=(max+min)/2*a+255*(1-a);}
+ for(let i=0;i<n;i++){const j=i*4,a=r.data[j+3]/255,max=Math.max(r.data[j],r.data[j+1],r.data[j+2]),min=Math.min(r.data[j],r.data[j+1],r.data[j+2]);light[i]=Math.max(blackPoint,(max+min)/2*a+255*(1-a));}
  if(level.range)light=smooth(light,width,height,level.range);
  const brightest=light.slice(),inside=(x:number,y:number,radius:number)=>radius>0?x*x+y*y<=radius*radius+radius*.5:!x&&!y;
  for(let radius=1;radius<=last;radius++){
