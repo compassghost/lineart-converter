@@ -24,5 +24,5 @@ function singleFile():Plugin{
  }};
 }
 /** GitHub Pages may serve the repository root or /docs, so the built page goes to both. */
-function rootCopy():Plugin{return {name:'root-copy',apply:'build',closeBundle(){copyFileSync(here+'docs/index.html',here+'index.html');}};}
+function rootCopy():Plugin{return {name:'root-copy',apply:'build',closeBundle(){for(const page of ['index.html','how-it-works.html'])copyFileSync(here+'docs/'+page,here+page);}};}
 export default defineConfig({root:here+'src',publicDir:here+'public',base:'./',plugins:[singleFile(),rootCopy()],build:{outDir:here+'docs',emptyOutDir:true,modulePreload:false,assetsInlineLimit:1e8,cssCodeSplit:false}});

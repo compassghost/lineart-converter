@@ -55,6 +55,14 @@ const {_electron:electron}=require('@playwright/test');const assert=require('nod
   await paste();await sized(200,120);await settled();
   await page.setViewportSize({width:900,height:600});await tidy();
   await page.setViewportSize({width:390,height:780});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'narrow layout scrolls sideways');await tidy();await page.screenshot({path:path.join(out,name+'-narrow.png')});
+  // The note sits at the bottom left and leads to the explanation page.
+  await page.setViewportSize({width:1280,height:860});
+  assert.match(await page.locator('#about').textContent(),/entirely mathematical.*not generative AI/s);assert.equal(await page.locator('#about a').getAttribute('href'),'how-it-works.html');
+  assert.ok(await page.evaluate(()=>{const a=document.querySelector('#about').getBoundingClientRect(),s=document.querySelector('aside').getBoundingClientRect();return s.x===0&&s.bottom-a.bottom<=40;}),'note must sit at the bottom of the left panel');
+  await page.screenshot({path:path.join(out,name+'-note.png')});
+  const how=path.join(root,'how-it-works.html');assert.equal(await fs.readFile(how,'utf8'),await fs.readFile(path.join(root,'docs','how-it-works.html'),'utf8'));
+  await page.goto(pathToFileURL(how).href);assert.equal(await page.locator('h1').textContent(),'How it works');await page.screenshot({path:path.join(out,'how-it-works.png'),fullPage:true});
+  await page.setViewportSize({width:390,height:780});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'explanation page scrolls sideways');
   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);console.log('PASS:',name);
  }finally{await app.evaluate(({app})=>app.exit(0)).catch(()=>{});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

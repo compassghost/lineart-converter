@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Lineart Converter</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#f4f4f6;--panel:#fff;--text:#1c1d22;--dim:#5d606c;--line:#d5d7de;--accent:#5a48e0}
+@media (prefers-color-scheme:dark){:root{--bg:#15171d;--panel:#1e212a;--text:#e8e9ef;--dim:#a0a4b3;--line:#343846;--accent:#a99cff}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:26px;margin:12px 0}
+h2{font-size:19px;margin:32px 0 8px}
+a{color:var(--accent)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:14px}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;background:var(--panel)}
+.note{color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">&larr; Lineart Converter</a>
+<h1>How it works</h1>
+<p>The picture is processed entirely with arithmetic on its pixels. There is no generative AI and no trained model: nothing is invented or redrawn, the same picture with the same settings goes through the same calculation, and it all happens in your browser without uploading anything.</p>
+
+<h2>The idea</h2>
+<p>For every pixel the converter asks one question: <strong>how dark is this pixel compared with the brightest pixel close to it?</strong> Inside a flat area the neighbours match, so the pixel becomes white, whatever its colour was. On an ink line some neighbours are much brighter, so the pixel stays dark.</p>
+
+<h2>The original recipe</h2>
+<p>The method comes from the r/Gunpla thread <a href="https://www.reddit.com/r/Gunpla/comments/2e3wpq/creating_your_own_line_art_for_dummies/" target="_blank" rel="noopener noreferrer">Creating your own line art for dummies</a>, which does it with layers in a photo editor:</p>
+<div class="table"><table>
+<tr><th>Step</th><th>What it means in numbers (0 is black, 255 is white)</th></tr>
+<tr><td>Desaturate</td><td><code>gray = (max(R,G,B) + min(R,G,B)) / 2</code></td></tr>
+<tr><td>Duplicate and invert</td><td><code>top = 255 &minus; gray</code></td></tr>
+<tr><td>Minimum filter</td><td>Each pixel of the top layer takes the lowest value within a small radius.</td></tr>
+<tr><td>Color Dodge</td><td><code>result = gray / (1 &minus; top / 255)</code></td></tr>
+</table></div>
+
+<h2>It collapses into one formula</h2>
+<p>The lowest value nearby in the inverted layer is 255 minus the brightest value nearby in the gray picture. Color Dodge then subtracts that from 1 again, so the two inversions cancel:</p>
+<pre>result = 255 &times; gray / brightest gray within the radius</pre>
+<p>A line pixel of 40 next to paper of 220 gives 255 &times; 40 / 220 &asymp; 46, a dark line. The paper gives 255 &times; 220 / 220 = 255, white.</p>
+
+<h2>Line thickness</h2>
+<p>The slider sets the radius of the circle that is searched for the brightest value, from 1 to 6 pixels. A larger circle reaches further across thick ink, so lines come out heavier. Each circle contains the smaller ones, so one sweep outwards produces all six results and moving the slider is instant.</p>
+
+<h2>Keeping blacks clean</h2>
+<p>Dividing very small numbers exaggerates differences nobody can see: 0 next to 1 would come out as mid gray. So every gray value below 12 is treated as 12, and 1 is added to both sides of the division:</p>
+<pre>gray   = max(gray, 12)
+result = 255 &times; (gray + 1) / (brightest + 1)</pre>
+
+<h2>Grain removal</h2>
+<p>Scans and printed art contain speckle that the formula would pick up. Levels 1 to 3 add two steps. This is not part of the original recipe.</p>
+<p><strong>First, smoothing that respects edges</strong> (a bilateral filter). Each pixel becomes a weighted average of its neighbours in a 5 &times; 5 area. A neighbour counts for less the further away it is and the more its brightness differs, so small speckle is averaged out while the sharp step at an ink line survives:</p>
+<pre>weight = exp(&minus;distance&sup2; / (2 &times; 1.6&sup2;)) &times; exp(&minus;difference&sup2; / (2 &times; range&sup2;))</pre>
+<p><strong>Second, a gentler division and a cleanup.</strong> A larger number is added to both sides of the division, and the faintest marks that remain are pushed to white:</p>
+<pre>v      = 255 &times; (gray + offset) / (brightest + offset)
+result = 255 &minus; max(0, 255 &minus; v &minus; floor) &times; 255 / (255 &minus; floor)</pre>
+<div class="table"><table>
+<tr><th>Level</th><th>range</th><th>offset</th><th>floor</th></tr>
+<tr><td>0 (off)</td><td>no smoothing</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>14</td><td>8</td><td>14</td></tr>
+<tr><td>2</td><td>20</td><td>16</td><td>24</td></tr>
+<tr><td>3</td><td>28</td><td>20</td><td>32</td></tr>
+</table></div>
+
+<h2>Transparent PNG</h2>
+<p>Every pixel is made black, and its opacity is <code>255 &minus; result</code>. White paper becomes fully transparent and soft line edges stay soft, so you can paint on a layer underneath.</p>
+
+<h2>Where the techniques come from</h2>
+<p>These are long-established tools of image processing. Dodging began as a darkroom technique. A minimum filter is known as erosion in mathematical morphology, a field dating from the 1960s. The bilateral filter was published under that name in 1998. This website's code is new, but the mathematics it applies is not.</p>
+
+<h2>Limits</h2>
+<p>The calculation does not understand the picture. A boundary between two colours leaves a line even where no ink was drawn, thick dark lines can turn hollow, strong grain leaves speckle, and removing it also fades faint lines.</p>
+<p class="note">The source code is in the <a href="https://github.com/compassghost/lineart-converter" target="_blank" rel="noopener noreferrer">lineart-converter repository</a>.</p>
+</main>
+</body>
+</html>

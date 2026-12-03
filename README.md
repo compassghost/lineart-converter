@@ -18,6 +18,8 @@ Anything darker than about 12 out of 255 is treated as the same black, so invisi
 
 A colour edge with no ink also leaves a line, and thick dark lines can hollow out.
 
+The page [how-it-works.html](public/how-it-works.html) explains the calculations. The image processing is entirely mathematical; no generative AI or trained model is involved.
+
 ## Develop
 
 ```
@@ -26,7 +28,7 @@ npm test
 npm run build
 ```
 
-The source page is `src/index.html`. The build writes the whole site to the single file `docs/index.html` and copies it to `index.html`; both are committed, so GitHub Pages works from branch `main` with either folder (`/` or `/docs`). `npm run test:site` checks it in a hidden Electron window; set `IMPULSE_TRACE_FIXTURE` to try a picture of your own.
+The source page is `src/index.html`. The explanation page is `public/how-it-works.html`. The build writes the converter to the single file `docs/index.html`, puts the explanation page beside it and copies both to the repository root; these are committed, so GitHub Pages works from branch `main` with either folder (`/` or `/docs`). `npm run test:site` checks it in a hidden Electron window; set `IMPULSE_TRACE_FIXTURE` to try a picture of your own.
 
 ## License
 
