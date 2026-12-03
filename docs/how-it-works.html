@@ -25,12 +25,13 @@ th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-alig
 <main>
 <a href="index.html">&larr; Lineart Converter</a>
 <h1>How it works</h1>
-<p>The picture is processed entirely with arithmetic on its pixels. There is no generative AI and no trained model: nothing is invented or redrawn, the same picture with the same settings goes through the same calculation, and it all happens in your browser without uploading anything.</p>
+<p>The picture is processed entirely with arithmetic on its pixels. There is no generative AI and no trained model: nothing is invented or redrawn, the same picture with the same settings goes through the same calculation, and it all happens in your browser without uploading anything. </p>
 
 <h2>The idea</h2>
 <p>For every pixel the converter asks one question: <strong>how dark is this pixel compared with the brightest pixel close to it?</strong> Inside a flat area the neighbours match, so the pixel becomes white, whatever its colour was. On an ink line some neighbours are much brighter, so the pixel stays dark.</p>
 
 <h2>The original recipe</h2>
+<p><b>Developer's Note:</b> this is based on color <a href="https://en.wikipedia.org/wiki/Digital_image_processing">image processing theory</a>, which is entirely doable without the use of AI.</p> 
 <p>The method comes from the r/Gunpla thread <a href="https://www.reddit.com/r/Gunpla/comments/2e3wpq/creating_your_own_line_art_for_dummies/" target="_blank" rel="noopener noreferrer">Creating your own line art for dummies</a>, which does it with layers in a photo editor:</p>
 <div class="table"><table>
 <tr><th>Step</th><th>What it means in numbers (0 is black, 255 is white)</th></tr>
@@ -46,7 +47,7 @@ th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-alig
 <p>A line pixel of 40 next to paper of 220 gives 255 &times; 40 / 220 &asymp; 46, a dark line. The paper gives 255 &times; 220 / 220 = 255, white.</p>
 
 <h2>Line thickness</h2>
-<p>The slider sets the radius of the circle that is searched for the brightest value, from 1 to 6 pixels. A larger circle reaches further across thick ink, so lines come out heavier. Each circle contains the smaller ones, so one sweep outwards produces all six results and moving the slider is instant.</p>
+<p>The slider sets the radius of the circle that is searched for the brightest value, from 1 to 6 pixels. A larger circle reaches further across thick ink, so lines come out heavier.</p>
 
 <h2>Keeping blacks clean</h2>
 <p>Dividing very small numbers exaggerates differences nobody can see: 0 next to 1 would come out as mid gray. So every gray value below 12 is treated as 12, and 1 is added to both sides of the division:</p>
@@ -68,11 +69,8 @@ result = 255 &minus; max(0, 255 &minus; v &minus; floor) &times; 255 / (255 &min
 <tr><td>3</td><td>28</td><td>20</td><td>32</td></tr>
 </table></div>
 
-<h2>Transparent PNG</h2>
-<p>Every pixel is made black, and its opacity is <code>255 &minus; result</code>. White paper becomes fully transparent and soft line edges stay soft, so you can paint on a layer underneath.</p>
-
 <h2>Where the techniques come from</h2>
-<p>These are long-established tools of image processing. Dodging began as a darkroom technique. A minimum filter is known as erosion in mathematical morphology, a field dating from the 1960s. The bilateral filter was published under that name in 1998. This website's code is new, but the mathematics it applies is not.</p>
+<p>These are long-established tools of image processing. Dodging began as a darkroom technique. A minimum filter is known as erosion in mathematical morphology, a field dating from the 1960s. The bilateral filter was published under that name in 1998. This website's code is new, but the mathematics it applies is not. In other words, this website can be entirely recreated with no AI - you would need a web developer who knows Javascript. This page alone should be sufficient instructions for a human to replicate the work.</p>
 
 <h2>Limits</h2>
 <p>The calculation does not understand the picture. A boundary between two colours leaves a line even where no ink was drawn, thick dark lines can turn hollow, strong grain leaves speckle, and removing it also fades faint lines.</p>
