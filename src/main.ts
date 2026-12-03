@@ -7,7 +7,7 @@ const get=<T extends Element=HTMLInputElement>(s:string)=>document.querySelector
 const stage=get<HTMLElement>('#stage'),sheet=get<HTMLElement>('#sheet'),status=get<HTMLElement>('#status');
 const source=get<HTMLCanvasElement>('#source'),filtered=get<HTMLCanvasElement>('#filtered');
 const file=get('#file'),thickness=get('#thickness'),grain=get('#grain');
-const pngButton=get<HTMLButtonElement>('#png'),empty=get<HTMLElement>('#empty');
+const pngButton=get<HTMLButtonElement>('#png'),cutoutButton=get<HTMLButtonElement>('#cutout'),empty=get<HTMLElement>('#empty');
 
 get<HTMLElement>('#unbuilt').remove();
 let picture:ImageBitmap|undefined,name='lineart',worker:Worker|undefined,revision=0,timer:ReturnType<typeof setTimeout>|undefined;
@@ -20,7 +20,7 @@ const say=(message:string)=>{status.textContent=message;};
 /** Draws the chosen thickness (the filter radius) and grain level from the cache once it is there; no filtering happens here. */
 function show(){
  const wanted=`${grain.value}:${thickness.value}`,lines=cache.get(wanted);
- pngButton.disabled=!lines;
+ pngButton.disabled=cutoutButton.disabled=!lines;
  if(!lines||shown===wanted)return;
  const pixels=new ImageData(filtered.width,filtered.height);for(let i=0;i<lines.length;i++){const v=lines[i],j=i*4;pixels.data[j]=pixels.data[j+1]=pixels.data[j+2]=v;pixels.data[j+3]=255;}filtered.getContext('2d')!.putImageData(pixels,0,0);shown=wanted;
 }
@@ -28,7 +28,7 @@ function show(){
 /** Runs for a new picture, which replaces the running job and empties the cache. */
 function run(){
  if(!picture)return;
- const current=++revision;busy(true);cache.clear();shown='';pngButton.disabled=true;say('');worker?.terminate();clearTimeout(timer);
+ const current=++revision;busy(true);cache.clear();shown='';pngButton.disabled=cutoutButton.disabled=true;say('');worker?.terminate();clearTimeout(timer);
  const failed=(message:string)=>{say(message);busy(false);};
  timer=setTimeout(()=>{try{
   // The line images keep the picture's own size.
@@ -61,7 +61,15 @@ async function open(blob:Blob,label:string){
 }
 
 function save(blob:Blob,filename:string){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10_000);}
-pngButton.onclick=()=>filtered.toBlob(blob=>{if(blob)save(blob,`${name}-lines-thickness-${thickness.value}${grain.value==='0'?'':`-grain-${grain.value}`}.png`);},'image/png');
+function download(canvas:HTMLCanvasElement,suffix=''){canvas.toBlob(blob=>{if(blob)save(blob,`${name}-lines-thickness-${thickness.value}${grain.value==='0'?'':`-grain-${grain.value}`}${suffix}.png`);},'image/png');}
+pngButton.onclick=()=>download(filtered);
+/** Black ink on nothing, ready to colour underneath: darkness becomes opacity, so over white it matches the line image. */
+cutoutButton.onclick=()=>{
+ const lines=cache.get(shown);if(!lines)return;
+ const canvas=document.createElement('canvas');canvas.width=filtered.width;canvas.height=filtered.height;
+ const pixels=new ImageData(canvas.width,canvas.height);for(let i=0;i<lines.length;i++)pixels.data[i*4+3]=255-lines[i];
+ canvas.getContext('2d')!.putImageData(pixels,0,0);download(canvas,'-transparent');
+};
 
 get<HTMLButtonElement>('#choose').onclick=()=>file.click();
 file.onchange=()=>{const f=file.files?.[0];if(f)void open(f,f.name);file.value='';};

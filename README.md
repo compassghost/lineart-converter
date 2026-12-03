@@ -12,6 +12,7 @@ The method for getting line art comes from the r/Gunpla thread [Creating your ow
 - **Line thickness** is the Minimum filter radius (1 to 6, default 2).
 - **Grain removal** (0 to 3, default 0) helps with grainy scans and prints. Level 2 suits visibly grainy pictures; higher levels also fade faint lines. This step, like the slight offset that turns flat black white, is an addition to the method.
 - **Download PNG** saves the result at the picture's own size (up to 64 megapixels).
+- **Download transparent PNG** saves only the lines: every pixel is black and its darkness becomes opacity. Put colour on a layer underneath.
 
 Anything darker than about 12 out of 255 is treated as the same black, so invisible variation inside solid blacks leaves no marks. This is another addition to the method.
 
