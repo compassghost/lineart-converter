@@ -31,4 +31,4 @@ input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
 #source{object-position:right center}
 #filtered{object-position:left center}
 [hidden]{display:none!important}
-@media (max-width:700px){main{flex-direction:column;overflow-y:auto}aside{width:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}#stage{min-height:80vh;flex:none}#sheet{grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr)}#source{object-position:center bottom}#filtered{object-position:center top}}
+@media (max-width:700px){main{flex-direction:column;overflow-y:auto}aside{width:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}#stage{flex:none;min-height:240px}#sheet{position:static;display:flex;flex-direction:column;gap:12px;padding:12px}#sheet canvas{flex:none;height:auto}}
